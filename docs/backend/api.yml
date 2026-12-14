@@ -384,6 +384,39 @@ paths:
         '422':
           $ref: '#/components/responses/ValidationError'
 
+  /api/v1/sessions/{sessionId}/attendances/{studentId}/history:
+    get:
+      tags: [出欠修正]
+      operationId: listAttendanceHistory
+      summary: 出欠の修正履歴
+      description: 1人分の出欠の修正履歴を、修正した日時の古い順に返す。修正していなければ、空の一覧（BE-002）。
+      x-feature-id: A_S0004
+      x-screen-id: A_S0004_SD0001
+      x-roles: [teacher]
+      x-db-access-patterns: [12, 14]
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+        - $ref: '#/components/parameters/StudentId'
+      responses:
+        '200':
+          description: 修正履歴
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [histories]
+                properties:
+                  histories:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AttendanceHistory'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
   /api/v1/students:
     get:
       tags: [学生・学生証]
@@ -446,6 +479,46 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/students/{studentId}:
+    put:
+      tags: [学生・学生証]
+      operationId: updateStudent
+      summary: 学生の氏名・メールアドレスを編集する
+      description: |
+        学籍番号は変えられない。氏名とメールアドレス（ログインID）を更新する（仮の決め。BE-001）。
+        メールアドレスを変えるときは、先に Cognito のユーザーのメール属性を更新し（`email_verified` も true にする）、
+        続けて DynamoDB の User と Student を書く。**DBの書き込みに失敗したら、Cognito のメール属性を戻す。**
+        `user_id`（sub）は変わらない。初回サインイン前にアドレスを直したときは、招待を再送する。
+        ほかの利用者が使っているメールアドレスは 409（メッセージは未定）。
+      x-feature-id: A_S0005
+      x-screen-id: A_S0005_SD0001
+      x-roles: [teacher]
+      parameters:
+        - $ref: '#/components/parameters/StudentId'
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentUpdateRequest'
+      responses:
+        '200':
+          description: 編集後の学生
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
         '422':
@@ -1204,12 +1277,15 @@ components:
           description: 更新バージョン（楽観的排他。出欠がまだないときは 0）
     SessionAttendanceList:
       type: object
-      required: [sessionId, subjectName, receptionStatus, touchedCount, enrolledCount, attendances]
+      required: [sessionId, subjectName, roomName, receptionStatus, touchedCount, enrolledCount, attendances]
       properties:
         sessionId:
           type: string
         subjectName:
           type: string
+        roomName:
+          type: string
+          example: 3-201
         startDatetime:
           type: string
           format: date-time
@@ -1265,6 +1341,26 @@ components:
         version:
           type: integer
           description: 画面で見ていた更新バージョン
+    AttendanceHistory:
+      type: object
+      required: [updateDatetime, afterStatus, reason, teacherName]
+      properties:
+        updateDatetime:
+          type: string
+          format: date-time
+        beforeStatus:
+          allOf:
+            - $ref: '#/components/schemas/AttendanceStatus'
+          nullable: true
+          description: 出欠がまだなかったとき（未申告）は null
+        afterStatus:
+          $ref: '#/components/schemas/AttendanceStatus'
+        reason:
+          type: string
+          description: 修正理由
+        teacherName:
+          type: string
+          description: 修正した教員の名前
     Student:
       type: object
       required: [studentId, studentCd, studentName, email, cardRegistered]
@@ -1288,6 +1384,15 @@ components:
       properties:
         studentCd:
           type: string
+        studentName:
+          type: string
+        email:
+          type: string
+          format: email
+    StudentUpdateRequest:
+      type: object
+      required: [studentName, email]
+      properties:
         studentName:
           type: string
         email:
