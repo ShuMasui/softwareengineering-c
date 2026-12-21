@@ -175,9 +175,9 @@ describe('開発用の仮サインイン', () => {
       ...EMPTY_TODAY,
       ...EMPTY_CLASSES,
     })
-    renderAt('/teacher')
+    renderAt('/teacher/students')
     await userEvent.click(await screen.findByRole('button', { name: /教員A/ }))
-    expect(await screen.findByRole('heading', { name: '教員ホーム' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: '学生一覧' })).toBeInTheDocument()
   })
 })
 

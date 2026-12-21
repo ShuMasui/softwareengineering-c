@@ -16,6 +16,8 @@ export function Layout() {
             {isTeacher && (
               <nav aria-label="教員メニュー" className="flex gap-3 text-blue-200">
                 <Link to="/teacher">ホーム</Link>
+                <Link to="/teacher/students">学生</Link>
+                <Link to="/teacher/classes/new">授業登録</Link>
               </nav>
             )}
           </div>

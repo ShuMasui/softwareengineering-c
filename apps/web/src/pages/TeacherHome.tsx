@@ -1,4 +1,5 @@
 // A_S0003_SL0001 教員ホーム。listTeacherClasses と listTodaySessions を別々に読む（片方の失敗でもう片方を隠さない）。
+import { Link } from 'react-router'
 import { RECEPTION_STATUS_LABEL, SESSION_DIV_LABEL } from '../catalog/codes'
 import { listTeacherClasses, listTodaySessions } from '../api/endpoints'
 import { useResource } from '../auth/useResource'
@@ -58,6 +59,9 @@ export function TeacherHome() {
               <li key={c.classId} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
                 <span>{c.subjectName}（{c.roomName}）上限 {c.absenceLimitHours} 時間</span>
                 <span className="flex gap-3">
+                  <Link className="text-blue-700 underline" to={`/teacher/classes/${c.classId}`}>授業の編集</Link>
+                  <Link className="text-blue-700 underline" to={`/teacher/classes/${c.classId}/sessions`}>授業回</Link>
+                  <Link className="text-blue-700 underline" to={`/teacher/classes/${c.classId}/enrollments`}>受講学生</Link>
                 </span>
               </li>
             ))}
