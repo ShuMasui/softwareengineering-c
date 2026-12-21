@@ -7,12 +7,13 @@ namespace Reception.Core;
 public static class Messages
 {
     // 台帳のメッセージ
-    public const string ReadFailedId = "A_S0001_W000001";
-    public const string ReadFailed = "読み取れませんでした。もう一度かざしてください";
-    public const string CardTakenId = "A_S0005_E000001";
-    public const string CardTaken = "この学生証は別の学生に登録済みです";
-    public const string ForbiddenId = "SYSCOMMON_E000101";
-    public const string Forbidden = "この画面を表示する権限がありません";
+    // ID と文言の本体は CatalogGen.cs（tools/catalogen が台帳から作る）。
+    public const string ReadFailedId = CatalogMessages.A_S0001_W000001;
+    public const string ReadFailed = CatalogMessages.A_S0001_W000001_Text;
+    public const string CardTakenId = CatalogMessages.A_S0005_E000001;
+    public const string CardTaken = CatalogMessages.A_S0005_E000001_Text;
+    public const string ForbiddenId = CatalogMessages.SYSCOMMON_E000101;
+    public const string Forbidden = CatalogMessages.SYSCOMMON_E000101_Text;
 
     // 台帳にない、画面上の案内（モック docs/windows/mocks に合わせた仮の文言）
     public const string CommunicationFailed = "通信に失敗しました。時間をおいて、もう一度お試しください";
