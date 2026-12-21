@@ -130,6 +130,7 @@ var Set = wire.NewSet(
 	wire.Struct(new(service.Classes), "*"),
 	ProvideTokenSigner,
 	wire.Struct(new(service.Reception), "*"),
+	wire.Struct(new(service.Attendances), "*"),
 	wire.Struct(new(handler.Handler), "*"),
 	ProvideApp,
 )

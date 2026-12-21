@@ -63,12 +63,23 @@ func initializeApp(cfg app.Config) (*app.App, error) {
 		Clock:     system,
 		IDs:       uuid,
 	}
+	attendances := service.Attendances{
+		Attendances: store,
+		Reception:   store,
+		Classes:     store,
+		Sessions:    store,
+		Students:    store,
+		Users:       store,
+		Authz:       authz,
+		Clock:       system,
+	}
 	handlerHandler := &handler.Handler{
-		Auth:      provider,
-		Authz:     authz,
-		Students:  students,
-		Classes:   classes,
-		Reception: reception,
+		Auth:        provider,
+		Authz:       authz,
+		Students:    students,
+		Classes:     classes,
+		Reception:   reception,
+		Attendances: attendances,
 	}
 	appApp := app.ProvideApp(handlerHandler, store, client, cfg)
 	return appApp, nil

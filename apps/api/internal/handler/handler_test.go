@@ -40,6 +40,8 @@ func newServerAt(t *testing.T, clk clock.Clock) (http.Handler, *dynamo.Store) {
 		Authz:    authz,
 		Students: students,
 		Classes:  service.Classes{Classes: st, Sessions: st, Periods: st, Authz: authz, IDs: ids},
+		Attendances: service.Attendances{Attendances: st, Reception: st, Classes: st, Sessions: st, Students: st, Users: st,
+			Authz: authz, Clock: clk},
 		Reception: service.Reception{Reception: st, Sessions: st, Classes: st, Students: st, Authz: authz,
 			Tokens: token.Signer{Secret: []byte("test")}, Clock: clk, IDs: ids},
 	}
