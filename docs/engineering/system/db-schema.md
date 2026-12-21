@@ -31,7 +31,7 @@
 | 授業（Class） | `CLASS#{class_id}` | `#META` | `ALL_CLASS` / `{class_id}` | — | subject_name, room_name, session_hours, absence_limit_hours | 4 |
 | 担当（ClassTeacherMembership） | `CLASS#{class_id}` | `TEACHER#{teacher_id}` | `TEACHER#{teacher_id}` / `CLASS#{class_id}` | — | なし | 0 |
 | 受講（StudentClassMembership） | `CLASS#{class_id}` | `STUDENT#{student_id}` | `STUDENT#{student_id}` / `CLASS#{class_id}` | — | なし | 0 |
-| 授業回（AttendanceSession） | `SESSION#{session_id}` | `#META` | `CLASS#{class_id}` / `SESSION#{start_datetime}#{session_id}` | `RECEIVING` / `{end_datetime}`（受付中のときだけ付ける） | class_id, start_datetime, end_datetime, session_div, reception_status | 5 |
+| 授業回（AttendanceSession） | `SESSION#{session_id}` | `#META` | `CLASS#{class_id}` / `SESSION#{start_datetime}#{session_id}` | `RECEIVING` / `{end_datetime}`（受付開始から、締切処理の完了まで付ける。[BE-007](../../backend/decisions.md)） | class_id, start_datetime, end_datetime, session_div, reception_status | 5 |
 | 出欠（Attendance） | `SESSION#{session_id}` | `STUDENT#{student_id}` | `STUDENT#{student_id}` / `ATT#{class_id}#{start_datetime}` | `CLASS#{class_id}` / `ATT#{student_id}#{start_datetime}` | class_id, attendance_status, touch_datetime, input_div, last_update_version | 5 |
 | 学生証（図にない。ENG-007） | `STUDENT#{student_id}` | `CARD#{card_uid}` | — | — | valid_flg, invalid_datetime | 2 |
 | 有効な学生証の検索・ロック | `CARD#{card_uid}` | `#VALID` | — | — | student_id | 1 |
@@ -57,7 +57,7 @@
 | 7 | 学生別欠課時数一覧 | Query GSI2 `CLASS#{class_id}` で SK が `ATT#` 始まり |
 | 8 | 学生ホーム・授業別出欠記録 | Query GSI1 `STUDENT#{student_id}` で SK が `CLASS#` 始まり（受講授業）／`ATT#` 始まり（出欠） |
 | 9 | 教員ホーム・今日の授業回 | Query GSI1 `TEACHER#{teacher_id}` で SK が `CLASS#` 始まり（担当授業）。授業ごとに Query GSI1 `CLASS#{class_id}` で SK が今日の範囲 |
-| 10 | 受付自動締切（1分ごと） | Query GSI2 `RECEIVING` で SK が現在時刻以前。締切では GSI2 のキーを消す |
+| 10 | 受付自動締切（1分ごと） | Query GSI2 `RECEIVING` で SK が現在時刻以前。締切では、欠課の補完が終わった**最後に** GSI2 のキーを消す（[reception-close.md](../../backend/reception-close.md)） |
 | 11 | サインイン後の本人の特定 | GetItem `USER#{user_id}`、`STUDENT#{user_id}` または `TEACHER#{user_id}` |
 | 12 | 修正履歴・タッチログの参照 | Query `SESSION#…` で SK が `HISTORY#{student_id}` 始まり／`TOUCH#` 始まり。カード単位は GSI2 `CARD#{card_uid}` |
 | 13 | 欠課警告メール（希望） | Query GSI1 `ALL_CLASS` で授業を取り、授業ごとに #7 と同じ取得 |
