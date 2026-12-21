@@ -43,6 +43,7 @@ export function TeacherHome() {
                     )}
                   </td>
                   <td className="border px-2 py-2">
+                    <Link className="text-blue-700 underline" to={`/teacher/sessions/${s.sessionId}`}>出欠一覧</Link>
                   </td>
                 </tr>
               ))}
@@ -59,6 +60,7 @@ export function TeacherHome() {
               <li key={c.classId} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
                 <span>{c.subjectName}（{c.roomName}）上限 {c.absenceLimitHours} 時間</span>
                 <span className="flex gap-3">
+                  <Link className="text-blue-700 underline" to={`/teacher/classes/${c.classId}/summary`}>欠課時数</Link>
                   <Link className="text-blue-700 underline" to={`/teacher/classes/${c.classId}`}>授業の編集</Link>
                   <Link className="text-blue-700 underline" to={`/teacher/classes/${c.classId}/sessions`}>授業回</Link>
                   <Link className="text-blue-700 underline" to={`/teacher/classes/${c.classId}/enrollments`}>受講学生</Link>
