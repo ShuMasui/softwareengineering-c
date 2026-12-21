@@ -23,6 +23,7 @@ IDは `ENG-` ＋ 3桁の連番。新しいものを下に足す。「提出版�
 | ENG-013 | 2026-11-16 | Webアプリは **TypeScript** で、**React + Vite + Tailwind CSS** を使う | 設計上の指示（ユーザー） | frontend | 提出版は React + TypeScript（3章）。Vite と Tailwind CSS が加わる |
 | ENG-014 | 2026-11-16 | 受付アプリは **C#** で、**AWS SDK for .NET** を使う。残り（UI の枠組み、ほかのライブラリ）は実装者が決める | 設計上の指示（ユーザー） | windows | 提出版は C#（.NET、WPF）。UI の枠組みは、実装者に任せる（WPF は提出版の案） |
 | ENG-015 | 2026-11-16 | Terraform は `infra/` に **`bootstrap/`、`env/prod/`、`modules/`** の構成で書く。workflow（apply-to-prod）は `infra/env/prod` に対して動かす | 設計上の指示（ユーザー） | engineering | ENG-011 の具体化。提出版との差なし |
+| ENG-016 | 2026-12-21 | GitHub の運用（ブランチ・Issue・PR・リリース）は [github-strategy.md](../github-strategy.md) に従う。領域は **INFRA / BE / FE / WIN / DOCS / CORE** の6つ。Priority と Target date はボード（Projects）の項目にする。Terraform の apply-to-prod は、main への push で plan → 承認 → apply のまま（戦略の例外） | 設計上の指示（ユーザー。個人アカウントの下のリポジトリで Issue フィールドが使えないため、Priority と Target date はボードの項目にした） | engineering, backend, frontend, windows | 提出版にない |
 
 ## 裁定により新たに生じた未決事項
 

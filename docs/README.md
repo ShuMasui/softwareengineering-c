@@ -2,6 +2,8 @@
 
 [Backend・Web・Infra の詳細設計と実装計画](implementation.md)
 
+[GitHub 運用戦略](github-strategy.md)（ブランチ・Issue・PR・リリース）
+
 出欠管理システムの開発ドキュメント。共有事項は `engineering/`、領域ごとの決定事項は `backend/` `frontend/` `windows/` にまとめる。
 
 ```
