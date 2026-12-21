@@ -34,6 +34,8 @@ type StudentRepository interface {
 	// CreateStudent は User・Student・学籍番号ロックを1回で作る。重複は ErrDuplicateStudent。
 	CreateStudent(ctx context.Context, s domain.Student) error
 	GetStudent(ctx context.Context, id string) (domain.Student, error)
+	// FindStudentByCd は学籍番号で学生を探す。いなければ ErrNotFound。
+	FindStudentByCd(ctx context.Context, cd string) (domain.Student, error)
 	// UpdateStudent は氏名とメールアドレスを更新する（学籍番号は変えない）。
 	UpdateStudent(ctx context.Context, id, name, email string) (domain.Student, error)
 	// GetStudentsByIDs は学生の基本情報（学籍番号・氏名・メール）をまとめて取る。学生証の状態は含まない。
