@@ -1,0 +1,17 @@
+# apps/api（Web API。Go）
+
+## ローカルで動かす
+
+```bash
+cd apps/api
+docker compose up -d                     # DynamoDB Local（127.0.0.1:8000）
+AUTH_MODE=dev DYNAMODB_ENDPOINT=http://127.0.0.1:8000 go run ./cmd/local
+```
+
+- 受付トークンの署名鍵は `RECEPTION_TOKEN_SECRET`（`AUTH_MODE=dev` のときは省略可）。
+- ローカルでは、受付自動締切（A_B0001）を1分ごとに同じプロセスで動かす。
+- テーブル（`attendance_app`）と開発用の初期データ（`internal/seed`）は、起動時に作る。
+- 本人は `X-Dev-User: <user_id>` で決まる。固定のIDは `internal/seed/seed.go`（教員A `…00a1`、学生A `…0001` など）。
+- テスト: `go test ./...`。DynamoDB Local（上の `docker compose up -d`）が動いていないと、DB を使うテストは飛ばされる。
+- Wire の再生成: `go install github.com/google/wire/cmd/wire@latest` のあと `wire ./cmd/local`。
+
