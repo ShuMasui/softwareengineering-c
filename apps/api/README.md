@@ -15,3 +15,11 @@ AUTH_MODE=dev DYNAMODB_ENDPOINT=http://127.0.0.1:8000 go run ./cmd/local
 - テスト: `go test ./...`。DynamoDB Local（上の `docker compose up -d`）が動いていないと、DB を使うテストは飛ばされる。
 - Wire の再生成: `go install github.com/google/wire/cmd/wire@latest` のあと `wire ./cmd/local`。
 
+## Lambda 用のビルド
+
+```
+GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -tags lambda.norpc -o bootstrap ./cmd/api    # API（API Gateway の HTTP API）
+GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -tags lambda.norpc -o bootstrap ./cmd/batch  # 受付自動締切（EventBridge Scheduler、1分ごと）
+```
+
+ランタイムは `provided.al2023`、ハンドラ名は `bootstrap`。環境変数は `DYNAMODB_TABLE`・`RECEPTION_TOKEN_SECRET`（`AUTH_MODE` は B6 までは `dev` のみ）。zip にして Terraform から配る（インフラは別担当）。
