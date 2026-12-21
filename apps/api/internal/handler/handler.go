@@ -10,10 +10,11 @@ import (
 )
 
 type Handler struct {
-	Auth     auth.Provider
-	Authz    service.Authz
-	Students service.Students
-	Classes  service.Classes
+	Auth      auth.Provider
+	Authz     service.Authz
+	Students  service.Students
+	Classes   service.Classes
+	Reception service.Reception
 }
 
 // Routes は全APIのルーティング。標準ライブラリの ServeMux を使う（N-18）。
@@ -38,6 +39,11 @@ func (h *Handler) Routes() http.Handler {
 	mux.HandleFunc("POST /api/v1/classes/{classId}/sessions", h.teacherOnly(h.createMakeupSession))
 	mux.HandleFunc("PUT /api/v1/sessions/{sessionId}", h.teacherOnly(h.updateSession))
 
+	// 受付（受付アプリ。教員の認証）
+	mux.HandleFunc("GET /api/v1/reception/sessions", h.teacherOnly(h.listReceptionSessions))
+	mux.HandleFunc("POST /api/v1/reception/sessions/{sessionId}/start", h.teacherOnly(h.startReception))
+	mux.HandleFunc("POST /api/v1/reception/sessions/{sessionId}/stop", h.teacherOnly(h.stopReception))
+	mux.HandleFunc("POST /api/v1/reception/touches", h.teacherOnly(h.touchCard))
 	return mux
 }
 
