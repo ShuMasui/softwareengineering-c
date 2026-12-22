@@ -10,6 +10,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"time"
 
 	"github.com/ShuMasui/softwareengineering-c/apps/api/internal/repository/dynamo"
 	"github.com/ShuMasui/softwareengineering-c/apps/api/internal/seed"
@@ -35,6 +36,20 @@ func main() {
 	if err := seed.DevEnrollments(ctx, a.Store); err != nil {
 		log.Fatalf("初期データ（受講）を入れられません: %v", err)
 	}
+	go runAutoClose(ctx, a) // 本番では EventBridge が1分ごとに呼ぶ受付自動締切（A_B0001）の代わり
 	log.Printf("listening on http://%s (AUTH_MODE=%s, table=%s)", addr, cfg.AuthMode, a.Table)
 	log.Fatal(http.ListenAndServe(addr, a.Handler))
+}
+
+// runAutoClose は1分ごとに受付自動締切を呼ぶ（ローカル用）。
+func runAutoClose(ctx context.Context, a *app.App) {
+	for range time.Tick(time.Minute) {
+		n, err := a.Reception.CloseDue(ctx)
+		if err != nil {
+			log.Printf("受付自動締切でエラー（次の1分で再開します）: %v", err)
+		}
+		if n > 0 {
+			log.Printf("受付自動締切: %d件", n)
+		}
+	}
 }

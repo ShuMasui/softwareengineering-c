@@ -21,30 +21,34 @@ import (
 	"github.com/ShuMasui/softwareengineering-c/apps/api/internal/repository"
 	"github.com/ShuMasui/softwareengineering-c/apps/api/internal/repository/dynamo"
 	"github.com/ShuMasui/softwareengineering-c/apps/api/internal/service"
+	"github.com/ShuMasui/softwareengineering-c/apps/api/internal/token"
 )
 
 // Config は環境変数から読む設定。
 type Config struct {
-	AuthMode       string // AUTH_MODE。今は dev だけ（Cognito は最終フェーズ。ENG-005）
-	DynamoEndpoint string // DYNAMODB_ENDPOINT。DynamoDB Local のとき指定する
-	Table          string // DYNAMODB_TABLE。省略時は attendance_app
+	AuthMode        string // AUTH_MODE。今は dev だけ（Cognito は最終フェーズ。ENG-005）
+	DynamoEndpoint  string // DYNAMODB_ENDPOINT。DynamoDB Local のとき指定する
+	Table           string // DYNAMODB_TABLE。省略時は attendance_app
+	ReceptionSecret string // RECEPTION_TOKEN_SECRET。受付トークンの署名鍵。AUTH_MODE=dev のときだけ省略できる
 }
 
 // LoadConfig は環境変数から設定を読む。
 func LoadConfig() Config {
 	return Config{
-		AuthMode:       os.Getenv("AUTH_MODE"),
-		DynamoEndpoint: os.Getenv("DYNAMODB_ENDPOINT"),
-		Table:          os.Getenv("DYNAMODB_TABLE"),
+		AuthMode:        os.Getenv("AUTH_MODE"),
+		DynamoEndpoint:  os.Getenv("DYNAMODB_ENDPOINT"),
+		Table:           os.Getenv("DYNAMODB_TABLE"),
+		ReceptionSecret: os.Getenv("RECEPTION_TOKEN_SECRET"),
 	}
 }
 
 // App は組み上がったアプリ。
 type App struct {
-	Handler http.Handler
-	Store   *dynamo.Store
-	DB      *dynamodb.Client
-	Table   string
+	Handler   http.Handler
+	Reception service.Reception
+	Store     *dynamo.Store
+	DB        *dynamodb.Client
+	Table     string
 }
 
 func ProvideDynamoClient(cfg Config) (*dynamodb.Client, error) {
@@ -83,7 +87,18 @@ func ProvideAuth(cfg Config, dev auth.Dev) (auth.Provider, error) {
 }
 
 func ProvideApp(h *handler.Handler, st *dynamo.Store, db *dynamodb.Client, cfg Config) *App {
-	return &App{Handler: h.Routes(), Store: st, DB: db, Table: tableName(cfg)}
+	return &App{Handler: h.Routes(), Reception: h.Reception, Store: st, DB: db, Table: tableName(cfg)}
+}
+
+func ProvideTokenSigner(cfg Config) (token.Signer, error) {
+	secret := cfg.ReceptionSecret
+	if secret == "" {
+		if cfg.AuthMode != "dev" {
+			return token.Signer{}, errors.New("RECEPTION_TOKEN_SECRET が必要です")
+		}
+		secret = "dev-only-reception-secret"
+	}
+	return token.Signer{Secret: []byte(secret)}, nil
 }
 
 // Set は全部の入口が使う Wire の組み合わせ。入口ごとの wire.go が wire.Build(app.Set) で使う。
@@ -97,6 +112,8 @@ var Set = wire.NewSet(
 	wire.Bind(new(repository.PeriodRepository), new(*dynamo.Store)),
 	wire.Bind(new(repository.ClassRepository), new(*dynamo.Store)),
 	wire.Bind(new(repository.SessionRepository), new(*dynamo.Store)),
+	wire.Bind(new(repository.ReceptionRepository), new(*dynamo.Store)),
+	wire.Bind(new(repository.AttendanceRepository), new(*dynamo.Store)),
 
 	wire.Struct(new(idgen.UUID)),
 	wire.Bind(new(idgen.Generator), new(idgen.UUID)),
@@ -111,6 +128,10 @@ var Set = wire.NewSet(
 	wire.Struct(new(service.Authz), "*"),
 	wire.Struct(new(service.Students), "*"),
 	wire.Struct(new(service.Classes), "*"),
+	wire.Struct(new(service.Roster), "*"),
+	ProvideTokenSigner,
+	wire.Struct(new(service.Reception), "*"),
+	wire.Struct(new(service.Attendances), "*"),
 	wire.Struct(new(handler.Handler), "*"),
 	ProvideApp,
 )

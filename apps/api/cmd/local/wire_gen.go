@@ -49,11 +49,43 @@ func initializeApp(cfg app.Config) (*app.App, error) {
 		Authz:    authz,
 		IDs:      uuid,
 	}
-	handlerHandler := &handler.Handler{
-		Auth:     provider,
-		Authz:    authz,
+	roster := service.Roster{
 		Students: students,
-		Classes:  classes,
+		Classes:  store,
+		Authz:    authz,
+	}
+	signer, err := app.ProvideTokenSigner(cfg)
+	if err != nil {
+		return nil, err
+	}
+	reception := service.Reception{
+		Reception: store,
+		Sessions:  store,
+		Classes:   store,
+		Students:  store,
+		Authz:     authz,
+		Tokens:    signer,
+		Clock:     system,
+		IDs:       uuid,
+	}
+	attendances := service.Attendances{
+		Attendances: store,
+		Reception:   store,
+		Classes:     store,
+		Sessions:    store,
+		Students:    store,
+		Users:       store,
+		Authz:       authz,
+		Clock:       system,
+	}
+	handlerHandler := &handler.Handler{
+		Auth:        provider,
+		Authz:       authz,
+		Students:    students,
+		Classes:     classes,
+		Roster:      roster,
+		Reception:   reception,
+		Attendances: attendances,
 	}
 	appApp := app.ProvideApp(handlerHandler, store, client, cfg)
 	return appApp, nil
