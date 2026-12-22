@@ -11,13 +11,12 @@ public sealed record TouchDisplay(string Text, ResultColor Color, ResultSound So
     /// <summary>出席＝緑、遅刻＝黄、欠課・エラー＝赤、申告済み＝青。音は出席・遅刻・申告済みが成功音、それ以外はエラー音。</summary>
     public static TouchDisplay From(TouchResult r)
     {
-        const int Accepted = 1, AlreadyTouched = 2;
-        if (r.ResultDiv == AlreadyTouched) return new(r.Message, ResultColor.Blue, ResultSound.Success, r.MessageId);
-        if (r.ResultDiv == Accepted)
+        if (r.ResultDiv == ResultDiv.Code2) return new(r.Message, ResultColor.Blue, ResultSound.Success, r.MessageId);
+        if (r.ResultDiv == ResultDiv.Code1)
             return r.AttendanceStatus switch
             {
-                10 => new(r.Message, ResultColor.Green, ResultSound.Success, r.MessageId),
-                20 => new(r.Message, ResultColor.Yellow, ResultSound.Success, r.MessageId),
+                AttendanceStatus.Code10 => new(r.Message, ResultColor.Green, ResultSound.Success, r.MessageId),
+                AttendanceStatus.Code20 => new(r.Message, ResultColor.Yellow, ResultSound.Success, r.MessageId),
                 _ => new(r.Message, ResultColor.Red, ResultSound.Error, r.MessageId), // 欠課
             };
         return new(r.Message, ResultColor.Red, ResultSound.Error, r.MessageId);
