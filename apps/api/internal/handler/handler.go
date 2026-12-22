@@ -10,11 +10,13 @@ import (
 )
 
 type Handler struct {
-	Auth      auth.Provider
-	Authz     service.Authz
-	Students  service.Students
-	Classes   service.Classes
-	Reception service.Reception
+	Auth        auth.Provider
+	Authz       service.Authz
+	Students    service.Students
+	Classes     service.Classes
+	Roster      service.Roster
+	Reception   service.Reception
+	Attendances service.Attendances
 }
 
 // Routes は全APIのルーティング。標準ライブラリの ServeMux を使う（N-18）。
@@ -38,6 +40,17 @@ func (h *Handler) Routes() http.Handler {
 	mux.HandleFunc("GET /api/v1/classes/{classId}/sessions", h.teacherOnly(h.listClassSessions))
 	mux.HandleFunc("POST /api/v1/classes/{classId}/sessions", h.teacherOnly(h.createMakeupSession))
 	mux.HandleFunc("PUT /api/v1/sessions/{sessionId}", h.teacherOnly(h.updateSession))
+	mux.HandleFunc("POST /api/v1/classes/{classId}/enrollments/import", h.teacherOnly(h.importEnrollments))
+
+	// 出欠の確認（学生は本人だけ、教員は担当授業だけ。確認は service が行う）
+	mux.HandleFunc("GET /api/v1/student/classes", h.authenticated(h.listStudentClasses))
+	mux.HandleFunc("GET /api/v1/student/classes/{classId}/attendances", h.authenticated(h.listStudentAttendances))
+	mux.HandleFunc("GET /api/v1/teacher/classes", h.teacherOnly(h.listTeacherClasses))
+	mux.HandleFunc("GET /api/v1/teacher/sessions/today", h.teacherOnly(h.listTodaySessions))
+	mux.HandleFunc("GET /api/v1/sessions/{sessionId}/attendances", h.teacherOnly(h.listSessionAttendances))
+	mux.HandleFunc("GET /api/v1/classes/{classId}/absence-summary", h.teacherOnly(h.getAbsenceSummary))
+	mux.HandleFunc("PUT /api/v1/sessions/{sessionId}/attendances/{studentId}", h.teacherOnly(h.fixAttendance))
+	mux.HandleFunc("GET /api/v1/sessions/{sessionId}/attendances/{studentId}/history", h.teacherOnly(h.listAttendanceHistory))
 
 	// 受付（受付アプリ。教員の認証）
 	mux.HandleFunc("GET /api/v1/reception/sessions", h.teacherOnly(h.listReceptionSessions))

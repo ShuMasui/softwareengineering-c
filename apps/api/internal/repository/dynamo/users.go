@@ -105,6 +105,15 @@ func (st *Store) GetStudent(ctx context.Context, id string) (domain.Student, err
 	return domain.Student{ID: id, Cd: stu.StudentCd, Name: stu.StudentName, Email: u.Email, CardRegistered: has}, nil
 }
 
+// FindStudentByCd は学籍番号のロック項目から学生IDを引く。
+func (st *Store) FindStudentByCd(ctx context.Context, cd string) (domain.Student, error) {
+	var l cardLockItem
+	if ok, err := st.get(ctx, cdLockPK(cd), lockSK, &l); err != nil || !ok {
+		return domain.Student{}, notFound(err, ok)
+	}
+	return st.GetStudent(ctx, l.StudentID)
+}
+
 func (st *Store) UpdateStudent(ctx context.Context, id, name, email string) (domain.Student, error) {
 	exists := aws.String("attribute_exists(PK)")
 	_, err := st.db.TransactWriteItems(ctx, &dynamodb.TransactWriteItemsInput{TransactItems: []types.TransactWriteItem{
