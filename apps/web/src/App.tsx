@@ -2,6 +2,15 @@ import { Navigate, Route, Routes } from 'react-router'
 import { useAuth } from './auth/AuthContext'
 import { Layout } from './components/Layout'
 import { RequireRole, homeOf } from './components/RequireRole'
+import { AbsenceSummary } from './pages/AbsenceSummary'
+import { ClassEdit } from './pages/ClassEdit'
+import { ClassSessions } from './pages/ClassSessions'
+import { Enrollments } from './pages/Enrollments'
+import { FixAttendance } from './pages/FixAttendance'
+import { SessionAttendances } from './pages/SessionAttendances'
+import { StudentClassAttendances } from './pages/StudentClassAttendances'
+import { StudentEdit } from './pages/StudentEdit'
+import { StudentList } from './pages/StudentList'
 import { SignIn } from './pages/SignIn'
 import { StudentHome } from './pages/StudentHome'
 import { TeacherHome } from './pages/TeacherHome'
@@ -16,10 +25,21 @@ export function App() {
 
         <Route element={<RequireRole role="student" />}>
           <Route path="/student" element={<StudentHome />} />
+          <Route path="/student/classes/:classId" element={<StudentClassAttendances />} />
         </Route>
 
         <Route element={<RequireRole role="teacher" />}>
           <Route path="/teacher" element={<TeacherHome />} />
+          <Route path="/teacher/sessions/:sessionId" element={<SessionAttendances />} />
+          <Route path="/teacher/classes/:classId/summary" element={<AbsenceSummary />} />
+          <Route path="/teacher/sessions/:sessionId/students/:studentId" element={<FixAttendance />} />
+          <Route path="/teacher/students" element={<StudentList />} />
+          <Route path="/teacher/students/new" element={<StudentEdit />} />
+          <Route path="/teacher/students/:studentId" element={<StudentEdit />} />
+          <Route path="/teacher/classes/new" element={<ClassEdit />} />
+          <Route path="/teacher/classes/:classId" element={<ClassEdit />} />
+          <Route path="/teacher/classes/:classId/sessions" element={<ClassSessions />} />
+          <Route path="/teacher/classes/:classId/enrollments" element={<Enrollments />} />
         </Route>
 
         <Route path="*" element={<NotFound />} />
