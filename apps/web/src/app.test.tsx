@@ -40,7 +40,7 @@ describe('直リンクと未サインイン', () => {
 describe('役割別の遷移（403）', () => {
   it('学生が教員の画面を直接開くと、データを取らずに権限エラーを出す', async () => {
     const api = mockApi({ 'GET /api/v1/me': { body: STUDENT } })
-    renderAt('/teacher')
+    renderAt('/teacher/classes/c1/summary')
     expect(await screen.findByText(/この画面を表示する権限がありません/)).toBeInTheDocument()
     expect(screen.getByText(/SYSCOMMON_E000101/)).toBeInTheDocument()
     expect(api.calls.map((c) => c.key)).toEqual(['GET /api/v1/me'])
