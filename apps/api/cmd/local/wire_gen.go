@@ -49,6 +49,11 @@ func initializeApp(cfg app.Config) (*app.App, error) {
 		Authz:    authz,
 		IDs:      uuid,
 	}
+	roster := service.Roster{
+		Students: students,
+		Classes:  store,
+		Authz:    authz,
+	}
 	signer, err := app.ProvideTokenSigner(cfg)
 	if err != nil {
 		return nil, err
@@ -78,6 +83,7 @@ func initializeApp(cfg app.Config) (*app.App, error) {
 		Authz:       authz,
 		Students:    students,
 		Classes:     classes,
+		Roster:      roster,
 		Reception:   reception,
 		Attendances: attendances,
 	}

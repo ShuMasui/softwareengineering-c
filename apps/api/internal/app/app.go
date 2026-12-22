@@ -128,6 +128,7 @@ var Set = wire.NewSet(
 	wire.Struct(new(service.Authz), "*"),
 	wire.Struct(new(service.Students), "*"),
 	wire.Struct(new(service.Classes), "*"),
+	wire.Struct(new(service.Roster), "*"),
 	ProvideTokenSigner,
 	wire.Struct(new(service.Reception), "*"),
 	wire.Struct(new(service.Attendances), "*"),

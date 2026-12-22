@@ -14,6 +14,7 @@ type Handler struct {
 	Authz       service.Authz
 	Students    service.Students
 	Classes     service.Classes
+	Roster      service.Roster
 	Reception   service.Reception
 	Attendances service.Attendances
 }
@@ -39,6 +40,7 @@ func (h *Handler) Routes() http.Handler {
 	mux.HandleFunc("GET /api/v1/classes/{classId}/sessions", h.teacherOnly(h.listClassSessions))
 	mux.HandleFunc("POST /api/v1/classes/{classId}/sessions", h.teacherOnly(h.createMakeupSession))
 	mux.HandleFunc("PUT /api/v1/sessions/{sessionId}", h.teacherOnly(h.updateSession))
+	mux.HandleFunc("POST /api/v1/classes/{classId}/enrollments/import", h.teacherOnly(h.importEnrollments))
 
 	// 出欠の確認（学生は本人だけ、教員は担当授業だけ。確認は service が行う）
 	mux.HandleFunc("GET /api/v1/student/classes", h.authenticated(h.listStudentClasses))
